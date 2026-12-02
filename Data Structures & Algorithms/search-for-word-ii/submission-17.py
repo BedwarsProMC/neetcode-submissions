@@ -1,0 +1,51 @@
+class TrieNode:
+    def __init__(self):
+        self.children = {} # char -> TrieNode
+        self.word = None # was self.is_end = False
+
+    def addWord(self, word):
+        cur = self
+        for c in word:
+            if c not in cur.children:
+                cur.children[c] = TrieNode()
+            cur = cur.children[c]
+        cur.word = word # was cur.is_end = True
+
+class Solution:
+    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:
+        root = TrieNode()
+        for word in words:
+            root.addWord(word)
+
+        ROWS, COLS = len(board), len(board[0])
+        
+        res = []
+        visit = set()
+
+        def dfs(r, c, parent):
+            if r < 0 or r >= ROWS or c < 0 or c >= COLS or (r,c) in visit or board[r][c] not in parent.children:
+                return
+
+            node = parent.children[board[r][c]]
+            if node.word:
+                res.append(node.word)
+                node.word = None # found word so unmark it
+
+            visit.add((r, c))
+
+            dfs(r + 1, c, node) # node is parent for next call
+            dfs(r - 1, c, node)
+            dfs(r, c + 1, node)
+            dfs(r, c - 1, node)
+
+            visit.remove((r, c))
+
+            # post order as we go back up, prune if node has no children, and not a word itself
+            if not node.children and not node.word:
+                del parent.children[board[r][c]]
+
+        for r in range(ROWS):
+            for c in range(COLS):
+                dfs(r, c, root)
+        return res
+        
