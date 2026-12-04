@@ -1,0 +1,22 @@
+class Solution:
+    def sortArray(self, nums: List[int]) -> List[int]:
+        # Bubble sort
+        # for end in range(len(nums) - 1, 0, -1):
+        #     swapped = False
+        #     for j in range(end):
+        #         if nums[j] > nums[j + 1]:
+        #             # SWAP
+        #             nums[j], nums[j+1] = nums[j+1], nums[j]
+        #             swapped = True
+        #     if swapped == False:
+        #         # no swaps so DONE
+        #         break
+        # return nums
+
+        for i in range(len(nums) - 1):
+            smallest_idx = i
+            for j in range(i, len(nums)):
+                if nums[j] < nums[smallest_idx]:
+                    smallest_idx = j
+            nums[i], nums[smallest_idx] = nums[smallest_idx], nums[i]
+        return nums
